@@ -21,13 +21,14 @@ Each YAML file in the `metrics/` directory defines a single metric configuration
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `ephemeral` | boolean | No | Whether the metric is ephemeral |
-| `constellation_only` | boolean | No | Whether the metric is only reported via Constellation |
 | `nebula` | boolean | No | Whether the metric uses Nebula |
 | `disable_country_strip` | boolean | No | Whether to disable country stripping |
-| `attributes` | array[string] | No | List of metric attributes to include |
-| `append_attributes` | array[string] | No | List of metric attributes to append |
+| `attributes` | array[string] | No | Ordered list of metric attributes to include (max 8). Cannot be combined with `append_attributes` |
+| `append_attributes` | array[string] | No | Ordered list of metric attributes to append to the default attributes (max 2). Cannot be combined with `attributes` |
 | `record_activation_date` | boolean | No | Whether to record activation date for the given metric |
 | `activation_metric_name` | string | No | Name of the activation metric to use for reporting the date of activation |
+| `priority` | boolean | No | Whether the metric is prepared and sent ahead of non-priority metrics, at an accelerated interval, near the start of each epoch |
+| `custom_attributes` | array[string] | No | Custom attribute keys (max 4). Each `custom_attribute` entry in `attributes`/`append_attributes` is replaced, in order, by the next key in this list and reported as `custom_<key>`. The number of `custom_attribute` entries must equal the number of keys. |
 | `cadence` | string | No* | Reporting cadence (required if `definition` is present) |
 | `definition` | object | No | Metric definition object |
 
@@ -54,6 +55,12 @@ Both `attributes` and `append_attributes` arrays can only contain these values:
 - `ref` - Ref code attribute
 - `dtoi` - Date of install attribute
 - `dtoa` - Date of activation attribute
+- `locale_country_code` - Country code attribute derived from the locale
+- `woa` - Week of activation attribute
+- `is_browser_default` - Whether Brave is the default browser
+- `custom_attribute` - Placeholder replaced by the next key from `custom_attributes`
+
+The build fails with an error if `attributes` has more than 8 entries, `append_attributes` more than 2, or `custom_attributes` more than 4.
 
 ### Definition Structure
 
@@ -145,11 +152,13 @@ denominator:                     # Denominator intermediate
 
 ```yaml
 ephemeral: false
-constellation_only: true
 attributes:
   - "platform"
   - "version"
   - "country_code"
+  - "custom_attribute"
+custom_attributes:
+  - "example_key"
 cadence: "typical"
 definition:
   type: bucket
@@ -163,3 +172,11 @@ definition:
       - type: probe
         histogram_name: 'Brave.Core.ExampleProbe'
 ```
+
+## Testing
+
+```bash
+pnpm run test
+```
+
+Runs `build.test.mjs` (Node's built-in test runner), which covers the metric schema and `buildManifest` using the static fixtures in `test/fixtures/`. It doesn't read the real configs in `metrics/`; those are validated by `pnpm run build`. The same command runs in CI before the build.
