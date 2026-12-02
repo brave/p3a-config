@@ -1,0 +1,5 @@
+attributes:
+  - custom_attribute
+  - custom_attribute
+custom_attributes:
+  - only_one_key

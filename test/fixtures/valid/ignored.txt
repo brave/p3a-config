@@ -1,0 +1,1 @@
+Non-YAML files are not metrics and must be ignored.

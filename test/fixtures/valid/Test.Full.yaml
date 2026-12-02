@@ -1,0 +1,24 @@
+ephemeral: false
+nebula: true
+disable_country_strip: true
+priority: true
+record_activation_date: true
+activation_metric_name: Test.Minimal
+attributes:
+  - answer_index
+  - platform
+  - custom_attribute
+custom_attributes:
+  - fixture_key
+cadence: express
+definition:
+  type: bucket
+  min_version: "1.60.0"
+  buckets: [1, 3]
+  source:
+    type: time_period_events
+    storage_key: fixture
+    period_days: 7
+    sources:
+      - type: probe
+        histogram_name: Test.Probe

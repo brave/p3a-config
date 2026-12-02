@@ -21,5 +21,8 @@ jobs:
         cache: true
         require-lockfile: true
     
+    - name: Run tests
+      run: pnpm run test
+
     - name: Build and validate metrics
       run: pnpm run build
