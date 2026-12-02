@@ -1,0 +1,7 @@
+attributes:
+  - answer_index
+  - custom_attribute
+  - platform
+  - country_code
+custom_attributes:
+  - day_zero
